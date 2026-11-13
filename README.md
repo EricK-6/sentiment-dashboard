@@ -7,6 +7,10 @@ A serverless, event-driven NLP pipeline on AWS that ingests streaming text, clas
 
 ![Sentiment PULSE dashboard](docs/screenshot.png)
 
+**Try it yourself** — type a sentence and watch it travel through the pipeline:
+
+![A sentence travelling through the seven pipeline stages](docs/try-it.gif)
+
 ---
 
 ## Highlights
@@ -14,8 +18,9 @@ A serverless, event-driven NLP pipeline on AWS that ingests streaming text, clas
 - **End-to-end streaming pipeline** — Kinesis → Lambda → Comprehend → DynamoDB → API Gateway → React, provisioned as infrastructure-as-code with AWS SAM.
 - **Reliable by design** — idempotent writes, **batched** Comprehend calls, **partial-batch-response** retries, and an **SQS dead-letter queue** so no record is silently lost.
 - **Cost-aware** — one `sam delete` returns the backend to $0; the dashboard automatically falls back to a built-in simulation, so the demo is always available for free.
-- **Polished, accessible UI** — jet-black glow theme, a mood-coloured activity curve, an animated AWS architecture diagram, responsive layout, relative timestamps, and `prefers-reduced-motion` / keyboard-modal support.
-- **Tested & CI'd** — 21 frontend tests (Vitest) + 8 backend tests (pytest + moto), both run on every push via GitHub Actions.
+- **Polished, accessible UI** — jet-black theme, a net-sentiment chart with hover detail, a filterable live feed that holds still while you read it, per-source and alert panels, and an interactive AWS architecture walkthrough. Responsive down to phone width, keyboard-navigable, and `prefers-reduced-motion` aware.
+- **Try it yourself** — type a sentence and watch it travel the seven pipeline stages into the live feed. With the backend off it is scored by a small in-browser keyword model, labelled as a stand-in for Comprehend.
+- **Tested & CI'd** — 36 frontend tests (Vitest + Testing Library) + 8 backend tests (pytest + moto), both run on every push via GitHub Actions.
 
 ## Architecture
 
@@ -89,8 +94,19 @@ flowchart LR
 ├── docs/                      # Screenshot + original build plan
 └── sentiment-dashboard/       # Vite + React 19 frontend
     ├── src/
-    │   ├── App.jsx            # Single-file dashboard (UI + charts + simulation)
-    │   └── App.test.jsx       # Vitest unit tests for the pure helpers
+    │   ├── App.jsx            # Data flow (live polling / simulated stream) + page layout
+    │   ├── App.test.jsx       # Render tests for the whole dashboard (Testing Library)
+    │   ├── config.js          # VITE_API_URL, repo link, polling intervals
+    │   ├── theme.js           # Design tokens: fonts, colours, glow helpers
+    │   ├── hooks.js           # useMediaQuery, useAnimatedArray
+    │   ├── index.css          # Hover/focus states, responsive rules, keyframes
+    │   ├── components/        # Header, TryIt, Breakdown, TrendChart, Feed, Panels,
+    │   │                      #   DetailModal, Architecture, shared ui
+    │   └── lib/
+    │       ├── sentiment.js   # Pure data helpers (+ sentiment.test.js)
+    │       ├── classify.js    # Demo-mode keyword classifier (+ classify.test.js)
+    │       ├── mockStream.js  # Simulated record generator
+    │       └── smoothPath.js  # SVG curve geometry
     ├── public/                # Pulse logo + trimmed AWS service icons
     └── amplify.yml            # Amplify build spec
 ```
@@ -133,7 +149,7 @@ Set the printed `ApiUrl` as `VITE_API_URL` in `.env.local` (local) and in the Am
 ## Tests
 
 ```bash
-# Frontend (21 tests)
+# Frontend (36 tests — data helpers, demo classifier, full-app render)
 cd sentiment-dashboard && npm test
 
 # Backend (8 tests — pytest + moto, mocked DynamoDB / stubbed Comprehend)
@@ -161,6 +177,8 @@ After teardown the Amplify site keeps working via the simulation fallback, so th
 - **Partial batch response + DLQ.** The handler returns only the failed records' sequence numbers, so successful ones are checkpointed and only failures retry — then land in the DLQ instead of being lost.
 - **Batched Comprehend.** One `BatchDetectSentiment` per Lambda invocation instead of one call per record cuts API calls and Lambda duration.
 - **No chart library.** Every chart and the architecture diagram are hand-drawn SVG — small bundle, full control over the animated, mood-coloured visuals.
+- **Honest demo mode.** Where the data comes from (live API or simulation) is separate from whether it is flowing (Start/Stop Monitoring). The page says plainly when the stream is simulated, and stopping never produces an error.
+- **A stand-in classifier, not a fake one.** "Try it" needs a sentiment score with Comprehend switched off, so demo mode uses a ~60-line keyword model (`lib/classify.js`) that returns the same `{ sentiment, scores }` shape. The UI states that it is not Comprehend.
 
 ## DynamoDB schema
 

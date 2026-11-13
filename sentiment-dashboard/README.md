@@ -12,7 +12,9 @@ npm run dev
 
 Open http://localhost:3000. Vite only reads env files at startup — restart `npm run dev` after editing `.env.local`.
 
-If the API isn't reachable, the dashboard offers a **▶ SIMULATE (DEMO MODE)** button that runs against generated mock data with the same DynamoDB schema.
+With no `VITE_API_URL`, or when the API can't be reached, the dashboard runs on a built-in simulated stream with the same DynamoDB schema — so `npm run dev` alone is enough to see it. In that mode the **Try it** box scores your own sentence with a small in-browser keyword model standing in for Comprehend.
+
+Source layout: `src/App.jsx` (data flow + layout), `src/components/`, `src/lib/` (pure helpers, tested), `src/theme.js`, `src/config.js`.
 
 ## Scripts
 
@@ -21,5 +23,5 @@ If the API isn't reachable, the dashboard offers a **▶ SIMULATE (DEMO MODE)** 
 | `npm run dev`    | Vite dev server on :3000                      |
 | `npm run build`  | Production build to `build/`                  |
 | `npm run preview`| Serve the production build locally            |
-| `npm test`       | Run Vitest once (passes with no test files)   |
+| `npm test`       | Run Vitest once (helpers, classifier, render) |
 | `npm run test:watch` | Vitest in watch mode                      |
