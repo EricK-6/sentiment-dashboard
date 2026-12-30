@@ -2,7 +2,7 @@
 
 A serverless, event-driven NLP pipeline on AWS that ingests streaming text, classifies its sentiment in real time with **AWS Comprehend**, and visualises the results on a live **React** dashboard.
 
-**▶ Live demo:** https://master.d1vwgts5qfrat7.amplifyapp.com
+**▶ Live demo:** https://master.d3t61ak2oiedfz.amplifyapp.com
 *(The AWS backend is torn down between demos to keep costs at $0, so the live site runs on the built-in simulation — see [Cost & teardown](#cost--teardown). The full pipeline is deployable in one command with AWS SAM.)*
 
 ![Sentiment PULSE dashboard](docs/screenshot.png)
